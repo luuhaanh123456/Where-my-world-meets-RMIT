@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>where my world meets RMIT</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: #fff;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .stage {
+    max-width: 760px;
+    width: 100%;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #999;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #222;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .title .red { color: #E8001C; }
+  .title .blue { color: #1565C0; }
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+    margin: 8px 0 6px;
+    font-style: italic;
+  }
+  .progress {
+    font-size: 12px;
+    color: #aaa;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .col-label {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: #bbb;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .story-card, .value-card {
+    cursor: pointer;
+    background: #fff;
+    border: 2px solid #eee;
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: center;
+    transition: all .15s ease;
+    user-select: none;
+  }
+  .story-card p {
+    font-size: 12.5px;
+    color: #333;
+    line-height: 1.55;
+  }
+  .value-card p {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+  }
+  .story-card:hover, .value-card:hover {
+    border-color: #ccc;
+  }
+  .selected {
+    border-color: #1565C0 !important;
+    background: #F0F6FC !important;
+  }
+  .wrong {
+    border-color: #E8001C !important;
+    background: #FDECEC !important;
+  }
+  .matched {
+    border-color: #1565C0 !important;
+    background: #1565C0 !important;
+    cursor: default;
+  }
+  .matched p { color: #fff !important; }
+  .win-message {
+    display: none;
+    text-align: center;
+    margin-top: 28px;
+    padding: 16px;
+    background: #E8001C;
+    border-radius: 16px;
+  }
+  .win-message p {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  @media (max-width: 600px) {
+    .board { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="eyebrow">interactive · tap to match</div>
+  <div class="title">where my <span class="red">world</span><br>meets <span class="blue">RMIT</span></div>
+  <div class="subtitle">tap a story, then tap the value it matches</div>
+  <div class="progress" id="progress-text">0 of 6 matched</div>
+
+  <div class="board">
+    <div class="col" id="story-col">
+      <div class="col-label">my world</div>
+      <div class="story-card" data-value="inclusion">
+        <p>a new club member, friendless at first, trained and introduced to everyone by me</p>
+      </div>
+      <div class="story-card" data-value="imagination">
+        <p>a senior tribute my school never thought to hold, co-founded with a friend, made real anyway</p>
+      </div>
+      <div class="story-card" data-value="integrity">
+        <p>in charge of the event fund, no one watching, every cent accounted for anyway</p>
+      </div>
+      <div class="story-card" data-value="courage">
+        <p>years of being too scared to sing out loud, faced head-on by joining as a vocalist</p>
+      </div>
+      <div class="story-card" data-value="passion">
+        <p>every single lunch break, spent at vocal practice instead of resting</p>
+      </div>
+      <div class="story-card" data-value="impact">
+        <p>strangers online asking how to raise their IELTS band, answered one by one, then turned into guide videos</p>
+      </div>
+    </div>
+
+    <div class="col" id="value-col">
+      <div class="col-label">RMIT core values</div>
+      <div class="value-card" data-value="inclusion"><p>Inclusion</p></div>
+      <div class="value-card" data-value="imagination"><p>Imagination</p></div>
+      <div class="value-card" data-value="integrity"><p>Integrity</p></div>
+      <div class="value-card" data-value="courage"><p>Courage</p></div>
+      <div class="value-card" data-value="passion"><p>Passion</p></div>
+      <div class="value-card" data-value="impact"><p>Impact</p></div>
+    </div>
+  </div>
+
+  <div class="win-message" id="win-message">
+    <p>all matched — this is where my world meets RMIT</p>
+  </div>
+</div>
+
+<script>
+let selectedStory = null;
+let matchedCount = 0;
+const total = 6;
+
+function clearSelection(el) {
+  el.classList.remove('selected');
+}
+
+function flashWrong(el) {
+  el.classList.add('wrong');
+  setTimeout(() => el.classList.remove('wrong'), 350);
+}
+
+function markMatched(storyEl, valueEl) {
+  storyEl.classList.remove('selected');
+  storyEl.classList.add('matched');
+  valueEl.classList.add('matched');
+  storyEl.style.cursor = 'default';
+  valueEl.style.cursor = 'default';
+  storyEl.onclick = null;
+  valueEl.onclick = null;
+  matchedCount++;
+  document.getElementById('progress-text').textContent = matchedCount + ' of ' + total + ' matched';
+  if (matchedCount === total) {
+    document.getElementById('win-message').style.display = 'block';
+  }
+}
+
+document.querySelectorAll('.story-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (card.classList.contains('matched')) return;
+    if (selectedStory) clearSelection(selectedStory);
+    if (selectedStory === card) {
+      selectedStory = null;
+      return;
+    }
+    selectedStory = card;
+    card.classList.add('selected');
+  });
+});
+
+document.querySelectorAll('.value-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (card.classList.contains('matched')) return;
+    if (!selectedStory) return;
+    const storyValue = selectedStory.dataset.value;
+    const cardValue = card.dataset.value;
+    if (storyValue === cardValue) {
+      markMatched(selectedStory, card);
+      selectedStory = null;
+    } else {
+      flashWrong(selectedStory);
+      flashWrong(card);
+      clearSelection(selectedStory);
+      selectedStory = null;
+    }
+  });
+});
+</script>
+
+</body>
+</html>
